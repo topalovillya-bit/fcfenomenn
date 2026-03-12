@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>FENOMEN HUB Mobile</title>
+<style>
+:root {
+  --bg:#0b1220; --bg2:#152238; --panel:#18263d; --panel2:#21314d; --line:#36506f;
+  --text:#f8fafc; --muted:#bfd0e4; --red:#ef4444; --gold:#fbbf24; --green:#22c55e; --amber:#f59e0b;
+  --radius:20px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif; }
+body {
+  background:
+    radial-gradient(900px 340px at 50% -10%, rgba(239,68,68,.18), transparent 52%),
+    radial-gradient(700px 260px at 100% 100%, rgba(251,191,36,.12), transparent 42%),
+    radial-gradient(600px 220px at 0% 30%, rgba(59,130,246,.10), transparent 38%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh; overflow-x:hidden; -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea { font:inherit; }
+button {
+  border:none; cursor:pointer; min-height:48px; border-radius:16px; padding:12px 15px;
+  background:var(--panel2); color:var(--text); touch-action:manipulation;
+}
+input,select,textarea {
+  width:100%; border-radius:16px; border:1px solid var(--line); background:var(--panel2); color:var(--text);
+  padding:13px 14px; outline:none;
+}
+textarea { min-height:88px; resize:vertical; }
+.app { max-width:860px; margin:0 auto; padding:12px 12px calc(92px + var(--safe-b)); }
+.top {
+  position:relative; z-index:10; padding-top:max(8px,var(--safe-t)); margin:0 -12px 12px;
+  background:linear-gradient(180deg,rgba(17,28,46,.96),rgba(17,28,46,.84));
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.hero-hidden { display:none !important; }
+.top-inner { max-width:860px; margin:0 auto; padding:10px 12px 12px; }
+.brand { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.brand h1 { margin:0; font-size:28px; font-weight:900; letter-spacing:.02em; }
+.brand p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.between { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.grid { display:grid; gap:12px; }
+.grid2 { grid-template-columns:1fr 1fr; }
+.grid3 { grid-template-columns:repeat(3,1fr); }
+@media (max-width:720px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+.panel {
+  background:linear-gradient(180deg,rgba(25,40,63,.96),rgba(17,28,46,.96));
+  border:1px solid rgba(255,255,255,.08); border-radius:22px; padding:14px; box-shadow:0 14px 34px rgba(0,0,0,.22);
+}
+.card {
+  background:linear-gradient(180deg,rgba(30,47,73,.94),rgba(20,33,53,.94));
+  border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:12px;
+}
+.title-sm { font-size:18px; font-weight:900; margin:0; }
+.muted { color:var(--muted); }
+.small { font-size:12px; }
+.big { font-size:30px; font-weight:900; }
+.badge { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); background:#1a2942; }
+.ok { background:rgba(16,185,129,.15); border-color:rgba(16,185,129,.28); }
+.warn { background:rgba(245,158,11,.15); border-color:rgba(245,158,11,.28); }
+.bad { background:rgba(220,38,38,.15); border-color:rgba(220,38,38,.28); }
+.primary { background:linear-gradient(135deg,var(--red),var(--gold)); color:#111827; font-weight:900; }
+.ghost { background:transparent; border:1px solid var(--line); }
+.green { background:linear-gradient(135deg,#059669,#34d399); color:#062b20; font-weight:900; }
+.amber { background:linear-gradient(135deg,#d97706,#fbbf24); color:#1f1200; font-weight:900; }
+.list { display:flex; flex-direction:column; gap:10px; }
+.table-wrap { overflow:auto; border-radius:18px; border:1px solid rgba(255,255,255,.06); }
+table { width:100%; min-width:680px; border-collapse:collapse; }
+th,td { padding:12px 10px; text-align:left; border-bottom:1px solid rgba(255,255,255,.06); vertical-align:top; }
+th { position:sticky; top:0; background:#111827; color:#fde68a; }
+.view.hidden { display:none; }
+.tabbar {
+  position:fixed; left:10px; right:10px; bottom:10px; z-index:60;
+  background:rgba(19,31,50,.96); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.10);
+  border-radius:22px; padding:8px; padding-bottom:calc(8px + var(--safe-b)); box-shadow:0 18px 40px rgba(0,0,0,.38);
+}
+.tabscroll { display:flex; gap:8px; overflow:auto; scrollbar-width:none; }
+.tabscroll::-webkit-scrollbar { display:none; }
+.tab-btn { min-width:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11px; padding:8px 10px; }
+.tab-btn.active { background:linear-gradient(135deg,var(--red),#ef9f18); color:#111827; font-weight:900; }
+
+.marker .marker-text { pointer-events:none; }
+.marker-label {
+  position:absolute; top:52px; left:50%; transform:translateX(-50%);
+  min-width:52px; max-width:92px; padding:3px 6px; border-radius:10px;
+  background:rgba(8,13,24,.92); color:#fff; font-size:10px; text-align:center;
+  border:1px solid rgba(255,255,255,.12); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tactic-editor-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:560px){ .tactic-editor-grid { grid-template-columns:1fr; } }
+.sheet-wrap { position:fixed; inset:0; z-index:120; display:none; align-items:flex-end; justify-content:center; padding:12px; background:rgba(0,0,0,.46); }
+.sheet-wrap.show { display:flex; }
+.sheet { width:min(760px,100%); max-height:90vh; overflow:auto; border-radius:24px; }
+.calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+.day { min-height:98px; border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:8px; background:#1a2942; }
+.day .d { font-weight:900; font-size:12px; }
+.session { font-size:10px; margin-top:6px; padding:4px 6px; background:#243754; border-radius:10px; border:1px solid #223148; }
+.board {
+  position:relative; height:520px; border-radius:22px; overflow:hidden; border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(circle at center, rgba(255,255,255,.03), transparent 22%), linear-gradient(180deg,#0d5d2d,#0a4f26 45%, #0a4520);
+  touch-action:none;
+}
+.line { position:absolute; background:rgba(255,255,255,.9); }
+.outline { inset:18px; border:2px solid rgba(255,255,255,.9); border-radius:16px; background:transparent; }
+.mid { top:18px; bottom:18px; left:50%; width:2px; transform:translateX(-50%); }
+.circle { left:50%; top:50%; width:92px; height:92px; border-radius:50%; border:2px solid rgba(255,255,255,.9); transform:translate(-50%,-50%); background:transparent; }
+.box-top,.box-bot { position:absolute; left:50%; transform:translateX(-50%); width:180px; height:72px; border:2px solid rgba(255,255,255,.82); }
+.box-top { top:18px; border-top:none; }
+.box-bot { bottom:18px; border-bottom:none; }
+.marker {
+  position:absolute; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:900; border:2px solid rgba(255,255,255,.85); box-shadow:0 10px 22px rgba(0,0,0,.28); touch-action:none;
+}
+.marker.red { background:linear-gradient(135deg,#ef4444,#991b1b); }
+.marker.gold { background:linear-gradient(135deg,#fde68a,#f59e0b); color:#111827; }
+.mt12 { margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <div>
+          <h1>FENOMEN HUB</h1>
+          <p>Мобільна система академії • localStorage • GitHub-ready</p>
+        </div>
+        <div class="row">
+          <button class="ghost" data-action="export-json">JSON</button>
+          <button class="ghost" data-action="import-json-click">Імпорт</button>
+          <button class="ghost" data-action="export-csv">CSV</button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+      </div>
+      <div id="hero" class="mt12"></div>
+    </div>
+  </div>
+
+  <div id="view-dashboard" class="view"></div>
+  <div id="view-players" class="view hidden"></div>
+  <div id="view-attendance" class="view hidden"></div>
+  <div id="view-payments" class="view hidden"></div>
+  <div id="view-finance" class="view hidden"></div>
+  <div id="view-groups" class="view hidden"></div>
+  <div id="view-trainers" class="view hidden"></div>
+  <div id="view-calendar" class="view hidden"></div>
+  <div id="view-tactics" class="view hidden"></div>
+  <div id="view-admin" class="view hidden"></div>
+  <div id="view-export" class="view hidden"></div>
+
+  <div class="tabbar">
+    <div class="tabscroll" id="tabbar"></div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="sheet panel">
+    <div class="between">
+      <div class="title-sm" id="sheetTitle">Деталі</div>
+      <button class="ghost" data-action="close-sheet">Закрити</button>
+    </div>
+    <div id="sheetBody" class="mt12"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'fenomen_mobile_v3';
+const YEAR = new Date().getFullYear();
+const MONTHS = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
+const WEEKDAYS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const TABS = [
+  ['dashboard','Головна'],['players','Гравці'],['attendance','Відвідув.'],['payments','Оплати'],
+  ['finance','Фінанси'],['groups','Групи'],['trainers','Тренери'],['calendar','Календар'],
+  ['tactics','Тактика'],['admin','Адмін'],['export','Експорт']
+];
+const TRAINERS = [{"name": "Ілля Топалов", "role": "Тренер / керівник", "salary": 30000}, {"name": "Олександр Шипулов", "role": "Тренер", "salary": 25000}, {"name": "Михайло Шершень", "role": "Тренер", "salary": 28000}, {"name": "Наталія Шерчень", "role": "Адміністратор", "salary": 20000}];
+const LOCATIONS = [{"name": "Блиставиця", "trainer": "Олександр Шипулов", "price": 1400, "days": ["Пн", "Ср", "Пт"]}, {"name": "Синяк", "trainer": "Ілля Топалов", "price": 1400, "days": ["Пн", "Ср", "Пт"]}, {"name": "Бабинці", "trainer": "Олександр Шипулов", "price": 1400, "days": ["Вт", "Чт", "Сб"]}, {"name": "Нове Залісся", "trainer": "Олександр Шипулов", "price": 1200, "days": ["Чт", "Пт"]}, {"name": "Луб’янка", "trainer": "Ілля Топалов", "price": 1400, "days": ["Вт", "Чт", "Сб"]}, {"name": "Буча", "trainer": "Михайло Шершень", "price": 1400, "days": ["Вт", "Чт", "Сб"]}];
+const RAW = [["Чиренко Софія", "Блиставиця"], ["Денисюк Тимофій", "Блиставиця"], ["Денисюк Платон", "Блиставиця"], ["Головенець Лука", "Блиставиця"], ["Католіченко Влад", "Блиставиця"], ["Кулаков Ілля", "Блиставиця"], ["Сліпенко Степан", "Блиставиця"], ["Войтович Михайло", "Блиставиця"], ["Колесник Маргарита", "Блиставиця"], ["Ткачик Дарина", "Блиставиця"], ["Гребенюк Поліна", "Блиставиця"], ["Пелешок Андрій", "Блиставиця"], ["Шевченко Тимофій", "Блиставиця"], ["Католіченко Артем", "Блиставиця"], ["Круковець Матвій", "Блиставиця"], ["Семерок Ангеліна", "Блиставиця"], ["Пилипенко Артем", "Блиставиця"], ["Демченко Анна", "Блиставиця"], ["Прокаєва Анна", "Блиставиця"], ["Степанюк Матвій", "Блиставиця"], ["Степанюк Макар", "Блиставиця"], ["Міль Антон", "Блиставиця"], ["Фурманчук Богдан", "Блиставиця"], ["Туровський", "Блиставиця"], ["Слобожан Захар", "Блиставиця"], ["Запорожець Гліб", "Блиставиця"], ["Клименко Даніл", "Блиставиця"], ["Розлач Іван", "Синяк"], ["Космацький Даніель", "Синяк"], ["Ганжа Андрій", "Синяк"], ["Смірнов Назар", "Синяк"], ["Ратних Ярослав", "Синяк"], ["Гаврилов Гліб", "Синяк"], ["Корж Тимофій", "Синяк"], ["Шевчук Матвій", "Синяк"], ["Петренко Юрій", "Синяк"], ["Ганіцький Сергій", "Синяк"], ["Посох Дмитро", "Синяк"], ["Єриго Павло", "Синяк"], ["Приймак Владислав", "Синяк"], ["Лисенко Василь", "Синяк"], ["Травянко Тимур", "Синяк"], ["Зінченко Денис", "Синяк"], ["Хижняк Іван", "Синяк"], ["Колісніченко Мирослав", "Синяк"], ["Терещенко Іван", "Синяк"], ["Павлов Лев", "Синяк"], ["Лисенко Василь", "Синяк"], ["Щуренко Евгеній", "Синяк"], ["Теребій Давид", "Синяк"], ["Чамата Назар", "Синяк"], ["Федоренко Макар", "Синяк"], ["Лавицький Ростислав", "Синяк"], ["Лелека Нікіта", "Синяк"], ["Мармелюк Макар", "Синяк"], ["Мармелюк Iлля", "Синяк"], ["Архипенко Дмитро", "Синяк"], ["Коваленко Владислав", "Синяк"], ["Фалько Динил", "Синяк"], ["Стецюк Матвій", "Синяк"], ["Стецюк Назар", "Синяк"], ["Зінченко Валерія", "Синяк"], ["Безсмертний Олександр", "Бабинці"], ["Олексюк Віктор", "Бабинці"], ["Ткач Данііл", "Бабинці"], ["Щербаков Матвій", "Бабинці"], ["Павлюченко Кирилл", "Бабинці"], ["Ромашкін Богдан", "Бабинці"], ["Логвиненко Денис", "Бабинці"], ["Моргун Арсен", "Бабинці"], ["Гудков Андрій", "Бабинці"], ["Ренцевич Роман", "Бабинці"], ["Матейко Соломія", "Бабинці"], ["Кизим Дмитро", "Бабинці"], ["Іваненко Дмитро", "Бабинці"], ["Самусенко Максим", "Бабинці"], ["Прибильський Іван", "Бабинці"], ["Шкурка Олександр", "Бабинці"], ["Болілий Вадим", "Бабинці"], ["Дрондін Артем", "Бабинці"], ["Щелкунов Арсен", "Бабинці"], ["Примаченко Тимофіі", "Бабинці"], ["Кубицький Антон", "Бабинці"], ["Добривечор Артем", "Бабинці"], ["Мазепа Нікіта", "Бабинці"], ["Порубов Олексій", "Бабинці"], ["Мадяр Даніель", "Бабинці"], ["Яковенко Гліб", "Бабинці"], ["Конфорович", "Бабинці"], ["Лелека Нікіта", "Бабинці"], ["Стариш", "Бабинці"], ["Клєвцов Роман", "Бабинці"], ["Макарчук Артем", "Бабинці"], ["Булацький", "Бабинці"], ["Моісеєнко Артем", "Бабинці"], ["Сотніков Олександр", "Бабинці"], ["Реган Данил", "Бабинці"], ["Щербаков Тімур", "Бабинці"], ["Кравчук Тимофій", "Бабинці"], ["Вислоцький Артем", "Бабинці"], ["Романенко Роман", "Нове Залісся"], ["Кулакевич Захар", "Нове Залісся"], ["Лічман Дмитро", "Нове Залісся"], ["Плескань Даниїл", "Нове Залісся"], ["Рева Олександр", "Нове Залісся"], ["Гогсадзе Давид", "Нове Залісся"], ["Росовський Нікіта", "Нове Залісся"], ["Маслюківський Арсеній", "Нове Залісся"], ["Петрусенко Дмитро", "Нове Залісся"], ["Хрущ Ярослав", "Нове Залісся"], ["Гончаров Юрій", "Нове Залісся"], ["Тарай Тимофій", "Нове Залісся"]];
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function uid() { return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function fmtDate(d) {
+  if (!d) return '—';
+  const x = new Date(d + 'T00:00:00');
+  return String(x.getDate()).padStart(2,'0') + '.' + String(x.getMonth()+1).padStart(2,'0') + '.' + x.getFullYear();
+}
+function isoDate(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+function monthKey(month) {
+  return `${YEAR}-${String(month+1).padStart(2,'0')}`;
+}
+function recalcAmount(player) {
+  const base = Number(player.baseAmount ?? player.amountDue ?? 0);
+  player.baseAmount = base;
+  player.amountDue = player.benefit ? Math.round(base * 0.9) : base;
+  return player.amountDue;
+}
+function makePlayers() {
+  return RAW.map((r, i) => {
+    const loc = LOCATIONS.find(l => l.name === r[1]) || LOCATIONS[0];
+    return {
+      id: 'p' + (i+1),
+      name: r[0],
+      location: r[1],
+      group: i % 2 === 0 ? 'Молодша' : 'Старша',
+      paymentStatus: 'Не оплачено',
+      baseAmount: loc.price,
+      benefit: false,
+      amountDue: loc.price,
+      notes: '',
+      attendance: {},
+      number: i + 1
+    };
+  });
+}
+function defaultMarkers(f) {
+  const map = {
+    '4-3-3': [
+      {id:'m1',x:50,y:90,l:'1',c:'gold'},
+      {id:'m2',x:18,y:72,l:'2',c:'red'},{id:'m3',x:38,y:74,l:'3',c:'red'},{id:'m4',x:62,y:74,l:'4',c:'red'},{id:'m5',x:82,y:72,l:'5',c:'red'},
+      {id:'m6',x:28,y:52,l:'6',c:'red'},{id:'m7',x:50,y:48,l:'8',c:'red'},{id:'m8',x:72,y:52,l:'10',c:'red'},
+      {id:'m9',x:20,y:24,l:'11',c:'red'},{id:'m10',x:50,y:18,l:'9',c:'red'},{id:'m11',x:80,y:24,l:'7',c:'red'}
+    ],
+    '4-4-2': [
+      {id:'m1',x:50,y:90,l:'1',c:'gold'},
+      {id:'m2',x:18,y:72,l:'2',c:'red'},{id:'m3',x:38,y:74,l:'3',c:'red'},{id:'m4',x:62,y:74,l:'4',c:'red'},{id:'m5',x:82,y:72,l:'5',c:'red'},
+      {id:'m6',x:18,y:48,l:'11',c:'red'},{id:'m7',x:38,y:46,l:'6',c:'red'},{id:'m8',x:62,y:46,l:'8',c:'red'},{id:'m9',x:82,y:48,l:'7',c:'red'},
+      {id:'m10',x:38,y:20,l:'10',c:'red'},{id:'m11',x:62,y:20,l:'9',c:'red'}
+    ],
+    '3-5-2': [
+      {id:'m1',x:50,y:90,l:'1',c:'gold'},
+      {id:'m2',x:25,y:72,l:'3',c:'red'},{id:'m3',x:50,y:74,l:'4',c:'red'},{id:'m4',x:75,y:72,l:'5',c:'red'},
+      {id:'m5',x:12,y:48,l:'2',c:'red'},{id:'m6',x:32,y:46,l:'6',c:'red'},{id:'m7',x:50,y:44,l:'8',c:'red'},{id:'m8',x:68,y:46,l:'10',c:'red'},{id:'m9',x:88,y:48,l:'7',c:'red'},
+      {id:'m10',x:38,y:20,l:'11',c:'red'},{id:'m11',x:62,y:20,l:'9',c:'red'}
+    ]
+  };
+  return JSON.parse(JSON.stringify(map[f] || map['4-3-3']));
+}
+function seedState() {
+  return {
+    tab:'dashboard',
+    monthFilter:new Date().getMonth(),
+    selectedLocation:'Усі',
+    selectedAttendanceLocation: LOCATIONS[0].name,
+    attendanceDate: isoDate(),
+    playerQuery:'',
+    players: makePlayers(),
+    payroll: {},
+    locationRent: {},
+    tacticsFormation: '4-3-3',
+    markers: defaultMarkers('4-3-3'),
+    adminName:'', adminPhone:'', adminLocation:LOCATIONS[0].name, adminGroup:'Молодша'
+  };
+}
+
+window.app = {
+  state: seedState(),
+
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) this.state = Object.assign(seedState(), JSON.parse(raw));
+    } catch(e) {}
+    if (!Array.isArray(this.state.players) || !this.state.players.length) this.state.players = makePlayers();
+    if (!Array.isArray(this.state.markers) || !this.state.markers.length) this.state.markers = defaultMarkers(this.state.tacticsFormation);
+    this.render();
+  },
+  save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); },
+  isDashboard() { return this.state.tab === 'dashboard'; },
+  heroVisibility() {
+    const hero = document.getElementById('hero');
+    if (!hero) return;
+    hero.classList.toggle('hero-hidden', !this.isDashboard());
+  },
+  setTab(tab) { this.state.tab = tab; this.render(); window.scrollTo({top:0, behavior:'smooth'}); },
+  paymentStats() {
+    const paid = this.state.players.filter(p=>p.paymentStatus==='Оплачено').length;
+    const partial = this.state.players.filter(p=>p.paymentStatus==='Частково').length;
+    const unpaid = this.state.players.filter(p=>p.paymentStatus==='Не оплачено').length;
+    const income = this.state.players.reduce((s,p)=> s + (p.paymentStatus==='Оплачено' ? p.amountDue : p.paymentStatus==='Частково' ? Math.round(p.amountDue/2) : 0), 0);
+    return {paid, partial, unpaid, income};
+  },
+  attendanceStats() {
+    const loc = this.state.selectedAttendanceLocation;
+    let present=0, late=0, absent=0;
+    this.state.players.filter(p => loc==='Усі' || p.location===loc).forEach(p => {
+      const v = (p.attendance||{})[this.state.attendanceDate];
+      if (v==='Був') present++;
+      else if (v==='Запізнився') late++;
+      else if (v==='Не був') absent++;
+    });
+    return {present, late, absent};
+  },
+  getFilteredPlayers() {
+    const q = this.state.playerQuery.trim().toLowerCase();
+    const loc = this.state.selectedLocation;
+    return this.state.players.filter(p => {
+      const okQ = !q || p.name.toLowerCase().includes(q) || String(p.number).includes(q);
+      const okL = loc==='Усі' || p.location===loc;
+      return okQ && okL;
+    });
+  },
+  getAttendancePlayers() {
+    const loc = this.state.selectedAttendanceLocation;
+    return this.state.players.filter(p => loc==='Усі' || p.location===loc);
+  },
+  sessionsForMonth(month) {
+    const year = YEAR;
+    const last = new Date(year, month + 1, 0).getDate();
+    const out = [];
+    for (let day=1; day<=last; day++) {
+      const d = new Date(year, month, day);
+      const wd = WEEKDAYS[d.getDay()];
+      LOCATIONS.forEach(loc => {
+        if ((loc.days||[]).includes(wd)) {
+          out.push({
+            date: `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,
+            location: loc.name,
+            trainer: loc.trainer,
+            day: wd
+          });
+        }
+      });
+    }
+    return out;
+  },
+  todaySessions() {
+    const d = new Date();
+    const wd = WEEKDAYS[d.getDay()];
+    return LOCATIONS.filter(l => (l.days||[]).includes(wd)).map(l => ({
+      date: isoDate(d), location:l.name, trainer:l.trainer, day:wd
+    }));
+  },
+  financeSummary() {
+    const month = monthKey(this.state.monthFilter);
+    const playerIncome = this.paymentStats().income;
+    const payrollRows = TRAINERS.map(t => this.state.payroll[`${month}_${t.name}`] || {salary:t.salary, paid:false, paidDate:''});
+    const rentRows = LOCATIONS.map(l => this.state.locationRent[`${month}_${l.name}`] || {amount:1500, paid:false, paidDate:''});
+    return {
+      playerIncome,
+      payrollTotal: payrollRows.reduce((s,x)=>s+Number(x.salary||0),0),
+      payrollPaid: payrollRows.filter(x=>x.paid).length,
+      rentTotal: rentRows.reduce((s,x)=>s+Number(x.amount||0),0),
+      rentPaid: rentRows.filter(x=>x.paid).length
+    };
+  },
+  renderTabbar() {
+    document.getElementById('tabbar').innerHTML = TABS.map(([key,label]) =>
+      `<button class="tab-btn ${this.state.tab===key?'active':''}" data-action="set-tab" data-tab="${key}">${label}</button>`
+    ).join('');
+  },
+  renderHero() {
+    const pay = this.paymentStats();
+    const today = this.todaySessions();
+    document.getElementById('hero').innerHTML = `
+      <div class="grid grid3">
+        <div class="panel"><div class="title-sm">Сьогодні</div><div class="big">${today.length}</div><div class="small muted">тренувань</div></div>
+        <div class="panel"><div class="title-sm">Гравці</div><div class="big">${this.state.players.length}</div><div class="small muted">у базі</div></div>
+        <div class="panel"><div class="title-sm">Дохід</div><div class="big">₴${pay.income}</div><div class="small muted">по оплатах</div></div>
+      </div>`;
+  },
+  renderDashboard() {
+    const pay = this.paymentStats();
+    const att = this.attendanceStats();
+    document.getElementById('view-dashboard').innerHTML = `
+      <div class="grid grid3">
+        <div class="panel"><div class="title-sm">Оплачено</div><div class="big">${pay.paid}</div></div>
+        <div class="panel"><div class="title-sm">Частково</div><div class="big">${pay.partial}</div></div>
+        <div class="panel"><div class="title-sm">Боржники</div><div class="big">${pay.unpaid}</div></div>
+      </div>
+      <div class="grid grid3 mt12">
+        <div class="panel"><div class="title-sm">Був</div><div class="big">${att.present}</div></div>
+        <div class="panel"><div class="title-sm">Запізнився</div><div class="big">${att.late}</div></div>
+        <div class="panel"><div class="title-sm">Не був</div><div class="big">${att.absent}</div></div>
+      </div>
+      <div class="panel mt12">
+        <div class="between"><div class="title-sm">Локації</div><div class="badge">${LOCATIONS.length} локацій</div></div>
+        <div class="grid grid2 mt12">
+          ${
+            LOCATIONS.map(l => `
+              <div class="card">
+                <div class="between"><strong>${l.name}</strong><span class="badge">${this.state.players.filter(p=>p.location===l.name).length} дітей</span></div>
+                <div class="small muted mt12">${l.trainer} • ${(l.days||[]).join(' / ')} • ₴${l.price}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderPlayers() {
+    const list = this.getFilteredPlayers();
+    document.getElementById('view-players').innerHTML = `
+      <div class="panel">
+        <div class="grid grid2">
+          <div class="field"><label>Пошук</label><input id="playerQuery" value="${esc(this.state.playerQuery)}" placeholder="Ім'я або номер"></div>
+          <div class="field"><label>Локація</label>
+            <select id="playerLocationFilter">
+              <option>Усі</option>${LOCATIONS.map(l=>`<option ${this.state.selectedLocation===l.name?'selected':''}>${l.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel mt12">
+        <div class="between"><div class="title-sm">Список гравців</div><div class="badge">${list.length}</div></div>
+        <div class="list mt12">
+          ${
+            list.map(p => `
+              <div class="card">
+                <div class="between">
+                  <div>
+                    <strong>${esc(p.name)}</strong>
+                    <div class="small muted">#${p.number} • ${p.location} • ${p.group}</div>
+                  </div>
+                  <button class="ghost" data-action="open-player" data-id="${p.id}">Картка</button>
+                </div>
+                <div class="small mt12">Оплата: <strong>${p.paymentStatus}</strong> • Абонемент: <strong>₴${p.amountDue}</strong></div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderAttendance() {
+    const players = this.getAttendancePlayers();
+    document.getElementById('view-attendance').innerHTML = `
+      <div class="panel">
+        <div class="grid grid2">
+          <div class="field"><label>Дата</label><input id="attendanceDate" type="date" value="${this.state.attendanceDate}"></div>
+          <div class="field"><label>Локація</label>
+            <select id="attendanceLocation">
+              <option>Усі</option>${LOCATIONS.map(l=>`<option ${this.state.selectedAttendanceLocation===l.name?'selected':''}>${l.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel mt12">
+        <div class="between"><div class="title-sm">Відвідуваність</div><div class="badge">${this.state.selectedAttendanceLocation}</div></div>
+        <div class="small muted mt12">Відмітка зберігається окремо по даті для кожного гравця і кожної локації.</div>
+        <div class="list mt12">
+          ${
+            players.map(p => {
+              const st = (p.attendance||{})[this.state.attendanceDate] || '';
+              return `
+                <div class="card">
+                  <div class="between">
+                    <div><strong>${esc(p.name)}</strong><div class="small muted">${p.location} • ${p.group}</div></div>
+                    <span class="badge ${st==='Був'?'ok':st==='Запізнився'?'warn':st==='Не був'?'bad':''}">${st || 'Не відмічено'}</span>
+                  </div>
+                  <div class="row mt12">
+                    <button class="${st==='Був'?'green':'ghost'}" data-action="mark-attendance" data-id="${p.id}" data-status="Був">Був</button>
+                    <button class="${st==='Запізнився'?'amber':'ghost'}" data-action="mark-attendance" data-id="${p.id}" data-status="Запізнився">Запізнився</button>
+                    <button class="${st==='Не був'?'primary':'ghost'}" data-action="mark-attendance" data-id="${p.id}" data-status="Не був">Не був</button>
+                  </div>
+                </div>`;
+            }).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderPayments() {
+    document.getElementById('view-payments').innerHTML = `
+      <div class="panel">
+        <div class="title-sm">Оплати</div>
+        <div class="small muted mt12">Пільга доступна для військовослужбовців та їхніх дітей. Знижка 10%: 1400 → 1260.</div>
+        <div class="list mt12">
+          ${
+            this.state.players.map(p => `
+              <div class="card">
+                <div class="between">
+                  <div>
+                    <strong>${esc(p.name)}</strong>
+                    <div class="small muted">${p.location} • До сплати: ₴${p.amountDue}${p.benefit ? ` • базова: ₴${p.baseAmount}` : ''}</div>
+                  </div>
+                  <span class="badge ${p.paymentStatus==='Оплачено'?'ok':p.paymentStatus==='Частково'?'warn':'bad'}">${p.paymentStatus}</span>
+                </div>
+                <div class="row mt12">
+                  <button class="${p.paymentStatus==='Оплачено'?'green':'ghost'}" data-action="set-payment" data-id="${p.id}" data-status="Оплачено">Оплачено</button>
+                  <button class="${p.paymentStatus==='Частково'?'amber':'ghost'}" data-action="set-payment" data-id="${p.id}" data-status="Частково">Частково</button>
+                  <button class="${p.paymentStatus==='Не оплачено'?'primary':'ghost'}" data-action="set-payment" data-id="${p.id}" data-status="Не оплачено">Не оплачено</button>
+                </div>
+                <div class="row mt12">
+                  <button class="${p.benefit?'green':'ghost'}" data-action="toggle-benefit" data-id="${p.id}">${p.benefit ? 'Пільга увімкнена' : 'Пільга'}</button>
+                  <span class="small muted">${p.benefit ? 'Сума зі знижкою застосована' : 'Без пільги'}</span>
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderFinance() {
+    const f = this.financeSummary();
+    const month = monthKey(this.state.monthFilter);
+    document.getElementById('view-finance').innerHTML = `
+      <div class="panel">
+        <div class="field"><label>Місяць</label>
+          <select id="monthFilter">
+            ${MONTHS.map((m,i)=>`<option value="${i}" ${this.state.monthFilter===i?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid3 mt12">
+        <div class="panel"><div class="title-sm">Абонементи</div><div class="big">₴${f.playerIncome}</div></div>
+        <div class="panel"><div class="title-sm">Фонд зарплат</div><div class="big">₴${f.payrollTotal}</div></div>
+        <div class="panel"><div class="title-sm">Оренда</div><div class="big">₴${f.rentTotal}</div></div>
+      </div>
+      <div class="panel mt12">
+        <div class="title-sm">Зарплати</div>
+        <div class="list mt12">
+          ${
+            TRAINERS.map(t => {
+              const key = `${month}_${t.name}`;
+              const item = this.state.payroll[key] || {salary:t.salary, paid:false, paidDate:''};
+              return `
+                <div class="card">
+                  <div class="between">
+                    <div><strong>${t.name}</strong><div class="small muted">${t.role}</div></div>
+                    <span class="badge ${item.paid?'ok':'bad'}">${item.paid?'Оплачено':'Не оплачено'}</span>
+                  </div>
+                  <div class="grid grid2 mt12">
+                    <input type="number" data-action="salary-amount" data-name="${t.name}" value="${item.salary}">
+                    <input type="date" data-action="salary-date" data-name="${t.name}" value="${item.paidDate}">
+                  </div>
+                  <div class="row mt12">
+                    <button class="${item.paid?'ghost':'green'}" data-action="salary-toggle" data-name="${t.name}">${item.paid?'Скасувати':'Позначити оплату'}</button>
+                  </div>
+                </div>`;
+            }).join('')
+          }
+        </div>
+      </div>
+      <div class="panel mt12">
+        <div class="title-sm">Оренда локацій</div>
+        <div class="list mt12">
+          ${
+            LOCATIONS.map(l => {
+              const key = `${month}_${l.name}`;
+              const item = this.state.locationRent[key] || {amount:1500, paid:false, paidDate:''};
+              return `
+                <div class="card">
+                  <div class="between">
+                    <div><strong>${l.name}</strong><div class="small muted">${l.trainer}</div></div>
+                    <span class="badge ${item.paid?'ok':'bad'}">${item.paid?'Оплачено':'Не оплачено'}</span>
+                  </div>
+                  <div class="grid grid2 mt12">
+                    <input type="number" data-action="rent-amount" data-name="${l.name}" value="${item.amount}">
+                    <input type="date" data-action="rent-date" data-name="${l.name}" value="${item.paidDate}">
+                  </div>
+                  <div class="row mt12">
+                    <button class="${item.paid?'ghost':'green'}" data-action="rent-toggle" data-name="${l.name}">${item.paid?'Скасувати':'Позначити оплату'}</button>
+                  </div>
+                </div>`;
+            }).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderGroups() {
+    document.getElementById('view-groups').innerHTML = `
+      <div class="panel">
+        <div class="title-sm">Групи / локації</div>
+        <div class="grid grid2 mt12">
+          ${
+            LOCATIONS.map(l => {
+              const players = this.state.players.filter(p=>p.location===l.name);
+              return `
+                <div class="card">
+                  <div class="between"><strong>${l.name}</strong><span class="badge">${players.length} дітей</span></div>
+                  <div class="small muted mt12">${l.trainer} • ${(l.days||[]).join(' / ')} • ₴${l.price}</div>
+                  <div class="small muted mt12">${players.slice(0,12).map(p=>p.name).join(', ')}${players.length>12?' ...':''}</div>
+                </div>`;
+            }).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderTrainers() {
+    document.getElementById('view-trainers').innerHTML = `
+      <div class="panel">
+        <div class="title-sm">Тренери</div>
+        <div class="list mt12">
+          ${
+            TRAINERS.map(t => {
+              const assigned = LOCATIONS.filter(l=>l.trainer===t.name).map(l=>l.name);
+              return `
+                <div class="card">
+                  <strong>${t.name}</strong>
+                  <div class="small muted">${t.role} • ₴${t.salary}</div>
+                  <div class="row mt12">${assigned.map(a=>`<span class="badge">${a}</span>`).join('')}</div>
+                </div>`;
+            }).join('')
+          }
+        </div>
+      </div>`;
+  },
+  renderCalendar() {
+    const month = this.state.monthFilter;
+    const first = new Date(YEAR, month, 1);
+    const last = new Date(YEAR, month+1, 0).getDate();
+    const start = first.getDay();
+    const sessions = this.sessionsForMonth(month);
+    let cells = '';
+    for (let i=0;i<start;i++) cells += `<div></div>`;
+    for (let d=1; d<=last; d++) {
+      const date = `${YEAR}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const items = sessions.filter(s=>s.date===date);
+      cells += `<div class="day"><div class="d">${d}</div>${items.map(i=>`<div class="session">${i.location} • ${i.trainer}</div>`).join('')}</div>`;
+    }
+    document.getElementById('view-calendar').innerHTML = `
+      <div class="panel">
+        <div class="field"><label>Місяць</label>
+          <select id="monthFilterCalendar">
+            ${MONTHS.map((m,i)=>`<option value="${i}" ${this.state.monthFilter===i?'selected':''}>${m} ${YEAR}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="panel mt12">
+        <div class="title-sm">Календар тренерів / локацій</div>
+        <div class="calendar mt12">
+          ${WEEKDAYS.map(w=>`<div class="small muted" style="text-align:center">${w}</div>`).join('')}
+          ${cells}
+        </div>
+      </div>`;
+  },
+  renderTactics() {
+    document.getElementById('view-tactics').innerHTML = `
+      <div class="panel">
+        <div class="between">
+          <div><div class="title-sm">Тактична дошка</div><div class="small muted">Повністю для телефона • можна підписувати кожну фішку</div></div>
+          <div class="row">
+            <button class="${this.state.tacticsFormation==='4-3-3'?'primary':'ghost'}" data-action="formation" data-formation="4-3-3">4-3-3</button>
+            <button class="${this.state.tacticsFormation==='4-4-2'?'primary':'ghost'}" data-action="formation" data-formation="4-4-2">4-4-2</button>
+            <button class="${this.state.tacticsFormation==='3-5-2'?'primary':'ghost'}" data-action="formation" data-formation="3-5-2">3-5-2</button>
+          </div>
+        </div>
+        <div class="board mt12" id="board">
+          <div class="line outline"></div><div class="line mid"></div><div class="line circle"></div>
+          <div class="box-top"></div><div class="box-bot"></div>
+        </div>
+      </div>
+      <div class="panel mt12">
+        <div class="between"><div class="title-sm">Підписи фішок</div><button class="ghost" data-action="reset-tactics-labels">Очистити підписи</button></div>
+        <div class="tactic-editor-grid mt12">
+          ${this.state.markers.map(m => `
+            <div class="field">
+              <label>Фішка ${m.l}</label>
+              <input data-action="marker-label" data-id="${m.id}" value="${esc(m.label||'')}" placeholder="Наприклад: Шевченко">
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    this.drawMarkers();
+  },
+  drawMarkers() {
+    const board = document.getElementById('board');
+    if (!board) return;
+    board.querySelectorAll('.marker').forEach(x=>x.remove());
+    this.state.markers.forEach(m => {
+      const el = document.createElement('div');
+      el.className = `marker ${m.c}`;
+      el.style.left = m.x + '%';
+      el.style.top = m.y + '%';
+      el.dataset.id = m.id;
+      el.innerHTML = `<span class="marker-text">${m.l}</span>${m.label ? `<div class="marker-label">${esc(m.label)}</div>` : ''}`;
+      let active = false;
+      const move = (cx, cy) => {
+        const rect = board.getBoundingClientRect();
+        const x = Math.max(6, Math.min(94, ((cx - rect.left) / rect.width) * 100));
+        const y = Math.max(6, Math.min(94, ((cy - rect.top) / rect.height) * 100));
+        m.x = x; m.y = y;
+        el.style.left = x + '%'; el.style.top = y + '%';
+      };
+      el.addEventListener('pointerdown', e => {
+        active = true;
+        try { el.setPointerCapture(e.pointerId); } catch(err) {}
+      });
+      el.addEventListener('pointermove', e => {
+        if (!active) return;
+        move(e.clientX, e.clientY);
+      });
+      const finish = () => { active = false; this.save(); };
+      el.addEventListener('pointerup', finish);
+      el.addEventListener('pointercancel', finish);
+      board.appendChild(el);
+    });
+  },
+  renderAdmin() {
+    const month = monthKey(this.state.monthFilter);
+    document.getElementById('view-admin').innerHTML = `
+      <div class="panel">
+        <div class="title-sm">Додати гравця</div>
+        <div class="grid grid2 mt12">
+          <input id="adminName" placeholder="ПІБ" value="${esc(this.state.adminName)}">
+          <input id="adminPhone" placeholder="Телефон" value="${esc(this.state.adminPhone)}">
+          <select id="adminLocation">${LOCATIONS.map(l=>`<option ${this.state.adminLocation===l.name?'selected':''}>${l.name}</option>`).join('')}</select>
+          <select id="adminGroup"><option ${this.state.adminGroup==='Молодша'?'selected':''}>Молодша</option><option ${this.state.adminGroup==='Старша'?'selected':''}>Старша</option></select>
+        </div>
+        <div class="row mt12"><button class="primary" data-action="add-player">Додати</button></div>
+      </div>
+      <div class="panel mt12">
+        <div class="title-sm">Швидкі дії</div>
+        <div class="row mt12">
+          <button class="ghost" data-action="set-tab" data-tab="payments">Оплати</button>
+          <button class="ghost" data-action="set-tab" data-tab="attendance">Відвідуваність</button>
+          <button class="ghost" data-action="set-tab" data-tab="tactics">Тактика</button>
+        </div>
+      </div>`;
+  },
+  renderExport() {
+    document.getElementById('view-export').innerHTML = `
+      <div class="panel">
+        <div class="title-sm">Експорт / імпорт</div>
+        <div class="row mt12">
+          <button class="ghost" data-action="export-json">Експорт JSON</button>
+          <button class="ghost" data-action="export-csv">Експорт CSV</button>
+          <button class="ghost" data-action="import-json-click">Імпорт JSON</button>
+          <button class="primary" data-action="reset-all">Скинути все</button>
+        </div>
+      </div>`;
+  },
+  render() {
+    this.renderTabbar();
+    this.renderHero();
+    document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+    const map = {
+      dashboard:() => this.renderDashboard(),
+      players:() => this.renderPlayers(),
+      attendance:() => this.renderAttendance(),
+      payments:() => this.renderPayments(),
+      finance:() => this.renderFinance(),
+      groups:() => this.renderGroups(),
+      trainers:() => this.renderTrainers(),
+      calendar:() => this.renderCalendar(),
+      tactics:() => this.renderTactics(),
+      admin:() => this.renderAdmin(),
+      export:() => this.renderExport()
+    };
+    (map[this.state.tab] || map.dashboard)();
+    document.getElementById('view-' + this.state.tab).classList.remove('hidden');
+  },
+  openPlayer(id) {
+    const p = this.state.players.find(x=>x.id===id);
+    if (!p) return;
+    document.getElementById('sheetTitle').textContent = p.name;
+    document.getElementById('sheetBody').innerHTML = `
+      <div class="grid grid2">
+        <div class="field"><label>Ім'я</label><input id="sp_name" value="${esc(p.name)}"></div>
+        <div class="field"><label>Локація</label><select id="sp_loc">${LOCATIONS.map(l=>`<option ${p.location===l.name?'selected':''}>${l.name}</option>`).join('')}</select></div>
+        <div class="field"><label>Група</label><select id="sp_group"><option ${p.group==='Молодша'?'selected':''}>Молодша</option><option ${p.group==='Старша'?'selected':''}>Старша</option></select></div>
+        <div class="field"><label>Базовий абонемент</label><input id="sp_due" type="number" value="${p.baseAmount ?? p.amountDue}"></div>
+      </div>
+      <div class="field mt12"><label>Примітки</label><textarea id="sp_notes">${esc(p.notes)}</textarea></div>
+      <div class="row mt12">
+        <button class="primary" data-action="save-player" data-id="${p.id}">Зберегти</button>
+        <button class="ghost" data-action="delete-player" data-id="${p.id}">Видалити</button>
+      </div>`;
+    document.getElementById('sheetWrap').classList.add('show');
+  },
+  closeSheet() { document.getElementById('sheetWrap').classList.remove('show'); },
+  savePlayer(id) {
+    const p = this.state.players.find(x=>x.id===id);
+    if (!p) return;
+    p.name = document.getElementById('sp_name').value.trim();
+    p.location = document.getElementById('sp_loc').value;
+    p.group = document.getElementById('sp_group').value;
+    p.baseAmount = Number(document.getElementById('sp_due').value || 0);
+    recalcAmount(p);
+    p.notes = document.getElementById('sp_notes').value;
+    this.save(); this.closeSheet(); this.render();
+  },
+  deletePlayer(id) {
+    if (!confirm('Видалити гравця?')) return;
+    this.state.players = this.state.players.filter(x=>x.id!==id);
+    this.save(); this.closeSheet(); this.render();
+  },
+  setPayment(id, status) {
+    const p = this.state.players.find(x=>x.id===id);
+    if (!p) return;
+    p.paymentStatus = status;
+    this.save();
+    this.renderPayments();
+    this.renderDebtors();
+    this.renderFinance();
+    this.renderHero();
+  },
+  toggleBenefit(id) {
+    const p = this.state.players.find(x=>x.id===id);
+    if (!p) return;
+    p.baseAmount = Number(p.baseAmount ?? p.amountDue ?? 0);
+    p.benefit = !p.benefit;
+    recalcAmount(p);
+    this.save();
+    this.renderPayments();
+    this.renderDebtors();
+    this.renderFinance();
+    this.renderHero();
+  },
+  markAttendance(id, status) {
+    const p = this.state.players.find(x=>x.id===id);
+    if (!p) return;
+    p.attendance ||= {};
+    p.attendance[this.state.attendanceDate] = status;
+    this.save(); this.renderAttendance(); this.renderHero();
+  },
+  updatePayroll(name, kind, value) {
+    const key = `${monthKey(this.state.monthFilter)}_${name}`;
+    const cur = this.state.payroll[key] || {salary:(TRAINERS.find(t=>t.name===name)||{salary:0}).salary, paid:false, paidDate:''};
+    if (kind==='amount') cur.salary = Number(value || 0);
+    if (kind==='date') { cur.paidDate = value; cur.paid = !!value; }
+    if (kind==='toggle') { cur.paid = !cur.paid; cur.paidDate = cur.paid ? (cur.paidDate || `${monthKey(this.state.monthFilter)}-05`) : ''; }
+    this.state.payroll[key] = cur; this.save(); this.renderFinance();
+  },
+  updateRent(name, kind, value) {
+    const key = `${monthKey(this.state.monthFilter)}_${name}`;
+    const cur = this.state.locationRent[key] || {amount:1500, paid:false, paidDate:''};
+    if (kind==='amount') cur.amount = Number(value || 0);
+    if (kind==='date') { cur.paidDate = value; cur.paid = !!value; }
+    if (kind==='toggle') { cur.paid = !cur.paid; cur.paidDate = cur.paid ? (cur.paidDate || `${monthKey(this.state.monthFilter)}-05`) : ''; }
+    this.state.locationRent[key] = cur; this.save(); this.renderFinance();
+  },
+  addPlayerFromAdmin() {
+    const name = document.getElementById('adminName').value.trim();
+    if (!name) return alert('Введи ПІБ');
+    const loc = document.getElementById('adminLocation').value;
+    const price = (LOCATIONS.find(x=>x.name===loc)||{price:1400}).price;
+    this.state.players.unshift({
+      id: uid(), name, location: loc, group: document.getElementById('adminGroup').value, paymentStatus:'Не оплачено',
+      baseAmount: price, benefit: false, amountDue: price, notes: `Телефон: ${document.getElementById('adminPhone').value.trim()}`, attendance: {}, number: this.state.players.length + 1
+    });
+    this.save(); this.render(); this.setTab('players');
+  },
+  exportJson() {
+    const blob = new Blob([JSON.stringify(this.state,null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fenomen-hub.json'; a.click(); URL.revokeObjectURL(a.href);
+  },
+  exportCsv() {
+    const rows = [['ПІБ','Локація','Група','Оплата','Сума','Пільга','Примітки'], ...this.state.players.map(p=>[p.name,p.location,p.group,p.paymentStatus,p.amountDue,p.benefit ? 'Так' : 'Ні',p.notes])];
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fenomen-hub.csv'; a.click(); URL.revokeObjectURL(a.href);
+  },
+  importJson(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const parsed = JSON.parse(fr.result);
+        this.state = Object.assign(seedState(), parsed);
+        if (!Array.isArray(this.state.markers) || !this.state.markers.length) this.state.markers = defaultMarkers(this.state.tacticsFormation);
+        this.save(); this.render();
+      } catch(e) { alert('Помилка імпорту JSON'); }
+    };
+    fr.readAsText(file);
+  },
+  resetAll() {
+    if (!confirm('Скинути всі дані?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    this.state = seedState();
+    this.render();
+  }
+};
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'playerQuery') { window.app.state.playerQuery = e.target.value; window.app.renderPlayers(); }
+  if (e.target.id === 'attendanceDate') { window.app.state.attendanceDate = e.target.value; window.app.renderAttendance(); }
+  if (e.target.dataset.action === 'marker-label') {
+    const m = window.app.state.markers.find(x => x.id === e.target.dataset.id);
+    if (m) { m.label = e.target.value; window.app.save(); window.app.drawMarkers(); }
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'playerLocationFilter') { window.app.state.selectedLocation = e.target.value; window.app.renderPlayers(); }
+  if (e.target.id === 'attendanceLocation') { window.app.state.selectedAttendanceLocation = e.target.value; window.app.renderAttendance(); window.app.renderDashboard(); }
+  if (e.target.id === 'monthFilter' || e.target.id === 'monthFilterCalendar') { window.app.state.monthFilter = Number(e.target.value); window.app.render(); }
+  if (e.target.dataset.action === 'salary-amount') window.app.updatePayroll(e.target.dataset.name, 'amount', e.target.value);
+  if (e.target.dataset.action === 'salary-date') window.app.updatePayroll(e.target.dataset.name, 'date', e.target.value);
+  if (e.target.dataset.action === 'rent-amount') window.app.updateRent(e.target.dataset.name, 'amount', e.target.value);
+  if (e.target.dataset.action === 'rent-date') window.app.updateRent(e.target.dataset.name, 'date', e.target.value);
+});
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const act = btn.dataset.action;
+  if (act === 'set-tab') window.app.setTab(btn.dataset.tab);
+  if (act === 'open-player') window.app.openPlayer(btn.dataset.id);
+  if (act === 'close-sheet') window.app.closeSheet();
+  if (act === 'save-player') window.app.savePlayer(btn.dataset.id);
+  if (act === 'delete-player') window.app.deletePlayer(btn.dataset.id);
+  if (act === 'mark-attendance') window.app.markAttendance(btn.dataset.id, btn.dataset.status);
+  if (act === 'set-payment') window.app.setPayment(btn.dataset.id, btn.dataset.status);
+  if (act === 'salary-toggle') window.app.updatePayroll(btn.dataset.name, 'toggle');
+  if (act === 'rent-toggle') window.app.updateRent(btn.dataset.name, 'toggle');
+  if (act === 'add-player') window.app.addPlayerFromAdmin();
+  if (act === 'formation') { window.app.state.tacticsFormation = btn.dataset.formation; window.app.state.markers = defaultMarkers(btn.dataset.formation); window.app.save(); window.app.renderTactics(); }
+  if (act === 'export-json') window.app.exportJson();
+  if (act === 'export-csv') window.app.exportCsv();
+  if (act === 'import-json-click') document.getElementById('importFile').click();
+  if (act === 'reset-all') window.app.resetAll();
+});
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f) window.app.importJson(f);
+  e.target.value = '';
+});
+
+window.app.load();
+</script>
+</body>
+</html>
